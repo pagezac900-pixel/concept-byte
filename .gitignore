@@ -1,0 +1,22 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+dist/
+build/
+.venv/
+.pytest_cache/
+*.egg
+
+# Rust
+sdk/rust/target/
+
+# Node
+node_modules/
+sdk/js/cjs/
+
+# Editor
+.DS_Store
+.idea/
+.vscode/
+*.swp

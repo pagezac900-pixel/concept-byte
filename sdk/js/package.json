@@ -1,0 +1,40 @@
+{
+  "name": "concept-byte",
+  "version": "0.1.0",
+  "description": "A 64-entry semantic address space for AI agents. One byte. One concept.",
+  "type": "module",
+  "main": "./index.js",
+  "module": "./index.js",
+  "exports": {
+    ".": {
+      "import": "./index.js",
+      "require": "./cjs/index.cjs"
+    }
+  },
+  "files": [
+    "index.js",
+    "cjs/",
+    "README.md"
+  ],
+  "scripts": {
+    "test": "node --test tests/test.js",
+    "build:cjs": "node scripts/build-cjs.js"
+  },
+  "keywords": [
+    "ai",
+    "agents",
+    "semantic",
+    "encoding",
+    "concept",
+    "byte",
+    "lightnet",
+    "novaglyph"
+  ],
+  "author": "Vertexpace <robertpage@vertexpaceorganization.com>",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/vertexpace/concept-byte-spec.git"
+  },
+  "homepage": "https://github.com/vertexpace/concept-byte-spec#readme"
+}

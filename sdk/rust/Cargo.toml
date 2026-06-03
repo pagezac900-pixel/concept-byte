@@ -1,0 +1,19 @@
+[package]
+name = "concept-byte"
+version = "0.1.0"
+edition = "2021"
+description = "A 64-entry semantic address space for AI agents. One byte. One concept."
+license = "MIT"
+authors = ["Vertexpace <robertpage@vertexpaceorganization.com>"]
+repository = "https://github.com/vertexpace/concept-byte-spec"
+documentation = "https://docs.rs/concept-byte"
+keywords = ["ai", "agents", "semantic", "encoding", "lightnet"]
+categories = ["encoding", "science"]
+readme = "README.md"
+
+[lib]
+name = "concept_byte"
+path = "src/lib.rs"
+
+[dev-dependencies]
+# no external deps needed for tests

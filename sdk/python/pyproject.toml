@@ -1,0 +1,37 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "concept-byte"
+version = "0.1.0"
+description = "A 64-entry semantic address space for AI agents. One byte. One concept."
+readme = "../../README.md"
+license = { text = "MIT" }
+authors = [
+    { name = "Vertexpace", email = "robertpage@vertexpaceorganization.com" },
+]
+keywords = ["ai", "agents", "semantic", "encoding", "lightnet", "novaglyph"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Software Development :: Libraries",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+requires-python = ">=3.9"
+
+[project.urls]
+Homepage = "https://github.com/vertexpace/concept-byte-spec"
+Specification = "https://github.com/vertexpace/concept-byte-spec/blob/main/SPEC.md"
+
+[tool.hatch.build.targets.wheel]
+packages = ["concept_byte"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

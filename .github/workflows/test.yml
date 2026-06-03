@@ -1,0 +1,155 @@
+name: Tests
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+    branches: ["main"]
+
+jobs:
+  # ---------------------------------------------------------------------------
+  # Python SDK
+  # ---------------------------------------------------------------------------
+  python:
+    name: Python SDK
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.9", "3.10", "3.11", "3.12"]
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Install SDK (editable)
+        working-directory: sdk/python
+        run: pip install -e ".[test]" pytest
+
+      - name: Run tests
+        working-directory: sdk/python
+        run: pytest -v tests/
+
+  # ---------------------------------------------------------------------------
+  # Rust SDK
+  # ---------------------------------------------------------------------------
+  rust:
+    name: Rust SDK
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install stable toolchain
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache cargo registry
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            sdk/rust/target
+          key: ${{ runner.os }}-cargo-${{ hashFiles('sdk/rust/Cargo.lock') }}
+          restore-keys: |
+            ${{ runner.os }}-cargo-
+
+      - name: Run tests
+        working-directory: sdk/rust
+        run: cargo test --all-features
+
+      - name: Run doc tests
+        working-directory: sdk/rust
+        run: cargo test --doc
+
+  # ---------------------------------------------------------------------------
+  # JavaScript SDK
+  # ---------------------------------------------------------------------------
+  javascript:
+    name: JavaScript SDK
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        node-version: ["18", "20", "22"]
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Node.js ${{ matrix.node-version }}
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node-version }}
+
+      - name: Run tests
+        working-directory: sdk/js
+        run: node --test tests/test.js
+
+  # ---------------------------------------------------------------------------
+  # Cross-SDK interoperability check
+  # Encodes in Python, decodes in Node — they MUST agree on all 64 concepts.
+  # ---------------------------------------------------------------------------
+  interop:
+    name: Cross-SDK interop
+    runs-on: ubuntu-latest
+    needs: [python, javascript]
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Install Python SDK
+        working-directory: sdk/python
+        run: pip install -e .
+
+      - name: Generate test vectors from Python
+        run: |
+          python - << 'PYEOF'
+          from concept_byte import CONCEPTS, encode
+          import json, pathlib
+          vectors = {}
+          for name in [k for k in CONCEPTS if isinstance(k, str)]:
+              seq = encode(name)
+              vectors[name] = list(seq)
+          pathlib.Path("test_vectors.json").write_text(json.dumps(vectors))
+          print(f"Generated {len(vectors)} test vectors")
+          PYEOF
+
+      - name: Verify vectors in JavaScript
+        run: |
+          node - << 'JSEOF'
+          import { readFileSync } from 'node:fs';
+          import { decode, isCompatible } from './sdk/js/index.js';
+
+          const vectors = JSON.parse(readFileSync('test_vectors.json', 'utf8'));
+          let passed = 0;
+          let failed = 0;
+
+          for (const [name, bytes] of Object.entries(vectors)) {
+            const arr = new Uint8Array(bytes);
+            if (!isCompatible(arr)) {
+              console.error(`FAIL: ${name} — missing magic prefix`);
+              failed++;
+              continue;
+            }
+            const decoded = decode(arr);
+            if (decoded !== name) {
+              console.error(`FAIL: ${name} — decoded as ${decoded}`);
+              failed++;
+            } else {
+              passed++;
+            }
+          }
+
+          console.log(`Interop: ${passed} passed, ${failed} failed`);
+          if (failed > 0) process.exit(1);
+          JSEOF
